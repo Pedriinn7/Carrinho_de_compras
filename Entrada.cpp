@@ -1,15 +1,14 @@
 #include "Entrada.h"
 
-#include <cctype>    // isdigit().
+#include <cctype>    
 #include <iostream>
-#include <sstream>   // Conversão de texto em número.
+#include <sstream>   
 
 #include "Util.h"
 
 namespace {
 
-// Aceita somente dígitos, com até 2 casas após , ou .
-// Assim "1.000" é recusado em vez de virar 1.
+
 bool formatoValido(const std::string& texto) {
     std::size_t i = 0;
     while (i < texto.size() && std::isdigit(static_cast<unsigned char>(texto[i])))
@@ -33,7 +32,7 @@ bool formatoValido(const std::string& texto) {
 Entrada::Entrada(std::vector<std::string>& historicoGeral)
     : historicoGeral(historicoGeral), carrinhoAtual(nullptr), fim(false) {}
 
-// Informa ao menu se ainda é possível ler.
+
 bool Entrada::encerrada() const {
     return fim;
 }
@@ -42,18 +41,18 @@ void Entrada::acompanhar(const Carrinho* carrinho) {
     carrinhoAtual = carrinho;
 }
 
-// Mostra o motivo e registra no histórico geral e no do carrinho.
+
 void Entrada::recusar(const std::string& motivo) {
     std::cout << motivo << "\n";
 
-    // Com carrinho escolhido, ele registra nos dois históricos.
+   
     if (carrinhoAtual)
         carrinhoAtual->registrarRecusa("Entrada", motivo);
     else
         Util::adicionarRegistro(historicoGeral, "Entrada recusada: " + motivo);
 }
 
-// getline() lê a linha inteira, inclusive os espaços.
+
 bool Entrada::lerTexto(const std::string& mensagem, std::string& valor) {
     std::cout << mensagem;
 
@@ -63,7 +62,7 @@ bool Entrada::lerTexto(const std::string& mensagem, std::string& valor) {
         return false;
     }
 
-    // Junta as palavras com um único espaço entre elas.
+    
     std::istringstream palavras(linha);
     std::string palavra;
     valor.clear();
@@ -73,7 +72,7 @@ bool Entrada::lerTexto(const std::string& mensagem, std::string& valor) {
     return !valor.empty();
 }
 
-// Nome de cliente ou produto precisa ter pelo menos uma letra.
+
 bool Entrada::lerNome(const std::string& mensagem, std::string& valor) {
     while (lerTexto(mensagem, valor)) {
         if (Util::temLetra(valor))
@@ -83,7 +82,7 @@ bool Entrada::lerNome(const std::string& mensagem, std::string& valor) {
     return false;
 }
 
-// Número de 0,01 até o máximo informado.
+
 bool Entrada::lerDecimal(const std::string& mensagem, double maximo, double& valor) {
     std::string texto;
     while (lerTexto(mensagem, texto)) {
@@ -109,12 +108,12 @@ bool Entrada::lerDecimal(const std::string& mensagem, double maximo, double& val
     return false;
 }
 
-// Número inteiro entre minimo e maximo.
+
 bool Entrada::lerInteiro(const std::string& mensagem, int minimo, int maximo,
                          int& valor) {
     std::string texto;
     while (lerTexto(mensagem, texto)) {
-        // "sobra" detecta entradas como 3abc ou 2.5.
+       
         std::istringstream conversor(texto);
         int lido = 0;
         char sobra = '\0';
