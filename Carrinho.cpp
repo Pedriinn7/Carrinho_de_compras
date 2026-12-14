@@ -1,17 +1,14 @@
 #include "Carrinho.h"
 
-#include <cmath>      // isfinite(), que recusa NaN e infinito.
-#include <iostream>   // cout, usado apenas nos métodos de exibição.
-#include <stdexcept>  // invalid_argument.
-
+#include <cmath>      
+#include <iostream>   
+#include <stdexcept>  
 #include "Util.h"
 
-// Definição dos membros estáticos.
 const int Carrinho::QTD_MAXIMA;
 const int Carrinho::MAX_PRODUTOS;
 const double Carrinho::PRECO_MAXIMO = 1e6;
 
-// Todo carrinho começa vazio e com total zero.
 Carrinho::Carrinho(const std::string& codigo, const std::string& cliente,
                    std::vector<std::string>* historicoGeral)
     : codigo(codigo), cliente(cliente), total(0.0),
@@ -20,12 +17,12 @@ Carrinho::Carrinho(const std::string& codigo, const std::string& cliente,
         throw std::invalid_argument("Codigo ou cliente invalido");
 }
 
-// Chamado pela subclasse depois de validar os próprios dados.
+
 void Carrinho::registrarCriacao() const {
     registrar("Carrinho " + codigo + " criado para o cliente " + cliente);
 }
 
-// Getters.
+
 const std::string& Carrinho::getCodigo() const { return codigo; }
 const std::string& Carrinho::getCliente() const { return cliente; }
 const std::string& Carrinho::getUltimaMensagem() const { return ultimaMensagem; }
@@ -35,7 +32,7 @@ void Carrinho::iniciarOperacao() const {
     ultimaMensagem.clear();
 }
 
-// ÚNICO ponto de registro: grava no histórico do carrinho e no geral.
+
 void Carrinho::registrar(const std::string& texto) const {
     Util::adicionarRegistro(historico, texto);
     if (historicoGeral)
@@ -56,7 +53,7 @@ void Carrinho::registrarRecusa(const std::string& assunto,
     registrar(assunto + " recusada: " + motivo);
 }
 
-// Retorna a posição do produto ou -1 se não existir.
+
 int Carrinho::buscarItem(const std::string& nome) const {
     for (std::size_t i = 0; i < itens.size(); ++i)
         if (Util::mesmoTexto(itens[i], nome))
@@ -72,7 +69,7 @@ bool Carrinho::buscarPreco(const std::string& nome, double& preco) const {
     return true;
 }
 
-// Soma preço x quantidade de todos os produtos.
+
 double Carrinho::calcularSubtotal() const {
     double subtotal = 0.0;
     for (std::size_t i = 0; i < dados.size(); ++i)
@@ -84,7 +81,7 @@ bool Carrinho::estaVazio() const {
     return itens.empty();
 }
 
-// Soma as quantidades de todos os produtos.
+
 int Carrinho::contarUnidades() const {
     int unidades = 0;
     for (std::size_t i = 0; i < dados.size(); ++i)
@@ -92,7 +89,7 @@ int Carrinho::contarUnidades() const {
     return unidades;
 }
 
-// Por padrão não há limite para o carrinho.
+
 bool Carrinho::aceitaQuantidade(const std::string&, int) const {
     return true;
 }
@@ -105,7 +102,7 @@ bool Carrinho::podeAdicionar() const {
     return true;
 }
 
-// Não há o que remover de um carrinho vazio.
+
 bool Carrinho::podeRemover() const {
     if (!estaVazio())
         return true;
@@ -119,7 +116,7 @@ void Carrinho::atualizarTotal() {
     total = Util::arredondar(subtotal - calcularDesconto(subtotal));
 }
 
-// Proteção da classe: não depende de quem a chama ter validado.
+
 bool Carrinho::validarItem(const std::string& nome, double preco, int qtd) const {
     if (!Util::temLetra(nome) || !std::isfinite(preco) || preco > PRECO_MAXIMO ||
         Util::centavos(preco) <= 0 || qtd <= 0 || qtd > QTD_MAXIMA) {
@@ -133,7 +130,7 @@ bool Carrinho::validarItem(const std::string& nome, double preco, int qtd) const
         return false;
     }
     if (posicao >= 0) {
-        // O mesmo produto não pode ter dois preços.
+        
         if (Util::centavos(dados[posicao].preco) != Util::centavos(preco)) {
             registrar("Adicao de " + itens[posicao] +
                       " recusada: ja esta no carrinho a " +
@@ -149,16 +146,16 @@ bool Carrinho::validarItem(const std::string& nome, double preco, int qtd) const
     return true;
 }
 
-// Grava um produto já validado.
+
 void Carrinho::inserirItem(const std::string& nome, double preco, int qtd) {
     int posicao = buscarItem(nome);
 
     if (posicao >= 0) {
-        // Produto repetido: soma a quantidade.
+       
         dados[posicao].quantidade += qtd;
     } else {
         DadosItem novo = {Util::arredondar(preco), qtd};
-        // Reserva antes: se faltar memória, nenhum vetor é alterado.
+        
         dados.reserve(dados.size() + 1);
         itens.push_back(nome);
         dados.push_back(novo); // Já há espaço: não falha.
@@ -166,13 +163,13 @@ void Carrinho::inserirItem(const std::string& nome, double preco, int qtd) {
     }
 
     atualizarTotal();
-    // Usa o nome já cadastrado no carrinho.
+   
     registrar("Adicionado: " + std::to_string(qtd) + "x " + itens[posicao] +
               " a " + Util::moeda(dados[posicao].preco) +
               " (total: " + Util::moeda(total) + ")");
 }
 
-// Parte comum da adição, reaproveitada pelas subclasses.
+
 bool Carrinho::adicionarItem(const std::string& nome, double preco, int qtd) {
     iniciarOperacao();
 
@@ -183,7 +180,7 @@ bool Carrinho::adicionarItem(const std::string& nome, double preco, int qtd) {
     return true;
 }
 
-// Remove o produto inteiro (todas as unidades).
+
 bool Carrinho::removerItem(const std::string& nome) {
     if (!podeRemover())
         return false;
@@ -201,11 +198,11 @@ bool Carrinho::removerItem(const std::string& nome) {
 
     atualizarTotal();
     registrar("Removido: " + removido + " (total: " + Util::moeda(total) + ")");
-    aposRemover(); // Depois do registro, para manter a ordem.
+    aposRemover(); 
     return true;
 }
 
-// A própria classe registra a consulta.
+
 double Carrinho::consultarTotal() const {
     iniciarOperacao();
     registrar("Consulta do total: " + Util::moeda(total));
@@ -225,7 +222,7 @@ void Carrinho::exibirCarrinho() const {
                   << "x " << Util::moeda(dados[i].preco) << " = "
                   << Util::moeda(dados[i].preco * dados[i].quantidade) << "\n";
 
-    // Demonstrativo: subtotal - desconto = total.
+   
     double subtotal = calcularSubtotal();
     std::cout << "Subtotal: " << Util::moeda(subtotal) << "\n"
               << "Desconto: " << Util::moeda(subtotal - total) << "\n"
@@ -265,10 +262,10 @@ const std::vector<std::string>& Carrinho::getHistorico() const {
 }
 
 bool Carrinho::getDescontoAplicado() const {
-    return false; // Só o premium tem desconto.
+    return false; 
 }
 
-// Mesmas regras de adicionarItem, sem iniciar uma operação nova.
+
 bool Carrinho::restaurarItem(const std::string& nome, double preco, int qtd) {
     if (!validarItem(nome, preco, qtd) || !aceitaQuantidade(nome, qtd))
         return false;
@@ -277,7 +274,7 @@ bool Carrinho::restaurarItem(const std::string& nome, double preco, int qtd) {
 }
 
 void Carrinho::restaurarDesconto() {
-    // Sem desconto: nada a fazer. O premium sobrescreve.
+    
 }
 
 void Carrinho::restaurarHistorico(const std::vector<std::string>& registros) {
