@@ -158,7 +158,7 @@ void Carrinho::inserirItem(const std::string& nome, double preco, int qtd) {
         
         dados.reserve(dados.size() + 1);
         itens.push_back(nome);
-        dados.push_back(novo); // Já há espaço: não falha.
+        dados.push_back(novo); 
         posicao = static_cast<int>(itens.size()) - 1;
     }
 
