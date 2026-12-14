@@ -6,24 +6,20 @@
 #include "Carrinho.h"
 #include "IDesconto.h"
 
-// ============================================================
-// CLASSE CARRINHO PREMIUM
-// ============================================================
-// HERANÇA MÚLTIPLA: Carrinho (comportamentos comuns) e
-// IDesconto (capacidade de aplicar desconto).
+
 class CarrinhoPremium : public Carrinho, public IDesconto {
 private:
-    double taxaDesconto;    // Em percentual: 10 representa 10%.
-    bool descontoAplicado;  // Impede o desconto de acumular.
+    double taxaDesconto;    
+    bool descontoAplicado;  
 
 protected:
     double calcularDesconto(double subtotal) const override;
     void aposRemover() override;
 
 public:
-    static const int TAXA_MAXIMA = 50; // Maior desconto aceito (%).
+    static const int TAXA_MAXIMA = 50; 
 
-    // Lança std::invalid_argument se a taxa for inválida.
+   
     CarrinhoPremium(const std::string& codigo, const std::string& cliente, double taxa,
                     std::vector<std::string>* historicoGeral);
 
