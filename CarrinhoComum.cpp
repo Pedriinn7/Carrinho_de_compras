@@ -51,7 +51,7 @@ bool CarrinhoComum::adicionarItem(const std::string& nome, double preco, int qtd
 }
 
 void CarrinhoComum::exibirCarrinho() const {
-    Carrinho::exibirCarrinho(); // Reaproveita o método da classe-pai.
+    Carrinho::exibirCarrinho(); 
     std::cout << "Itens   : " << contarUnidades() << " de " << limiteItens
               << " (disponivel: " << espacoDisponivel() << ")\n";
 }
