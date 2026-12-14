@@ -3,7 +3,6 @@
 #include <iostream>
 #include <stdexcept>
 
-// Primeiro inicializa a parte herdada, depois o limite.
 CarrinhoComum::CarrinhoComum(const std::string& codigo, const std::string& cliente,
         int limite, std::vector<std::string>* historicoGeral)
     : Carrinho(codigo, cliente, historicoGeral), limiteItens(limite) {
@@ -16,17 +15,17 @@ std::string CarrinhoComum::getTipo() const {
     return "Carrinho Comum";
 }
 
-// Usado pela persistência: o limite de itens.
+
 std::string CarrinhoComum::getParametro() const {
     return std::to_string(limiteItens);
 }
 
-// Quantas unidades ainda cabem.
+
 int CarrinhoComum::espacoDisponivel() const {
     return limiteItens - contarUnidades();
 }
 
-// Recusa antes mesmo de pedir os dados do produto.
+
 bool CarrinhoComum::podeAdicionar() const {
     if (espacoDisponivel() > 0)
         return true;
@@ -36,7 +35,7 @@ bool CarrinhoComum::podeAdicionar() const {
     return false;
 }
 
-// A nova quantidade precisa caber no espaço que resta.
+
 bool CarrinhoComum::aceitaQuantidade(const std::string& nome, int qtd) const {
     if (qtd <= espacoDisponivel())
         return true;
@@ -46,7 +45,7 @@ bool CarrinhoComum::aceitaQuantidade(const std::string& nome, int qtd) const {
     return false;
 }
 
-// Reaproveita a parte comum; a regra do limite vem acima.
+
 bool CarrinhoComum::adicionarItem(const std::string& nome, double preco, int qtd) {
     return Carrinho::adicionarItem(nome, preco, qtd);
 }
