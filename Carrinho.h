@@ -78,7 +78,7 @@ public:
     double precoProduto(std::size_t i) const;
     int quantidadeDoProduto(std::size_t i) const;
     const std::vector<std::string>& getHistorico() const;
-    virtual std::string getParametro() const = 0; // Limite (comum) ou taxa (premium).
+    virtual std::string getParametro() const = 0; 
     virtual bool getDescontoAplicado() const;
 
     
